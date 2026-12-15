@@ -14,7 +14,7 @@ build/
 .secrets/
 *.pem
 *.key
-geheimen/
+lab_secrets/
 data/
 
 # Terraform

@@ -11,202 +11,200 @@ import pytest
 from langchain_core.messages import ToolMessage
 from rich.table import Table
 
-from mandaatbewijs import demo
-from mandaatbewijs.audit import Auditlog
+from delegation_proof import demo
+from delegation_proof.audit import Auditlog
 
 
-def test_verwacht_in_volgorde() -> None:
-    demo.GEBEURTENISSEN[:] = [
-        {"soort": "aanroep", "tool": "dossier_lezen"},
-        {"soort": "resultaat", "tool": "dossier_lezen", "tekst": "{}"},
-        {"soort": "presentatie", "tool": "inkomen_opvragen", "bekendgemaakt": ["doel"]},
-        {"soort": "resultaat", "tool": "inkomen_opvragen"},
-        {"soort": "register_weigert", "tekst": "GEWEIGERD: dossier_buiten_mandaat"},
+def test_expected_in_order() -> None:
+    demo.EVENTS[:] = [
+        {"kind": "call", "tool": "read_case"},
+        {"kind": "result", "tool": "read_case", "text": "{}"},
+        {"kind": "presentation", "tool": "request_income", "disclosed": ["purpose"]},
+        {"kind": "result", "tool": "request_income"},
+        {"kind": "registry_denies", "text": "DENIED: case_outside_delegation"},
     ]
-    demo.verwacht("s", [("resultaat", "inkomen_opvragen"), ("register_weigert", "dossier_buiten")])
-    assert demo.GEBEURTENISSEN == []
-    demo.GEBEURTENISSEN[:] = [{"soort": "register_weigert", "tekst": "x"}, {"soort": "resultaat"}]
-    with pytest.raises(demo.DemoAfwijking, match="op plaats 1 verwacht resultaat"):
-        demo.verwacht("s", [("resultaat", ""), ("register_weigert", "")])
+    demo.expected("s", [("result", "request_income"), ("registry_denies", "case_outside")])
+    assert demo.EVENTS == []
+    demo.EVENTS[:] = [{"kind": "registry_denies", "text": "x"}, {"kind": "result"}]
+    with pytest.raises(demo.DemoMismatch, match="op plaats 1 verwacht result"):
+        demo.expected("s", [("result", ""), ("registry_denies", "")])
 
 
 @pytest.mark.parametrize(
-    ("extra", "positie"),
-    [({"soort": "resultaat", "tool": "inkomen_opvragen"}, 0), ({"soort": "resultaat"}, 2)],
+    ("extra", "position"),
+    [({"kind": "result", "tool": "request_income"}, 0), ({"kind": "result"}, 2)],
 )
-def test_verwacht_weigert_een_onverwacht_succes(extra: dict[str, str], positie: int) -> None:
+def test_expected_denies_one_unexpected_success(extra: dict[str, str], position: int) -> None:
     """Een extra succes vóór of na de verwachte beslissingen is een afwijking, geen deelmatch."""
-    gebeurtenissen = [
-        {"soort": "resultaat", "tool": "inkomen_opvragen"},
-        {"soort": "register_weigert", "tekst": "GEWEIGERD: mandaat_ingetrokken"},
+    events = [
+        {"kind": "result", "tool": "request_income"},
+        {"kind": "registry_denies", "text": "DENIED: delegation_revoked"},
     ]
-    gebeurtenissen.insert(positie, extra)
-    demo.GEBEURTENISSEN[:] = gebeurtenissen
-    with pytest.raises(demo.DemoAfwijking):
-        demo.verwacht("s", [("resultaat", "inkomen_opvragen"), ("register_weigert", "ingetrokken")])
-    assert demo.GEBEURTENISSEN == []
+    events.insert(position, extra)
+    demo.EVENTS[:] = events
+    with pytest.raises(demo.DemoMismatch):
+        demo.expected("s", [("result", "request_income"), ("registry_denies", "revoked")])
+    assert demo.EVENTS == []
 
 
-def test_verwacht_meldt_ontbrekende_beslissing() -> None:
-    demo.GEBEURTENISSEN[:] = [{"soort": "resultaat", "tool": "inkomen_opvragen"}]
-    with pytest.raises(demo.DemoAfwijking, match="niet gezien"):
-        demo.verwacht("s", [("resultaat", "inkomen_opvragen"), ("register_weigert", "x")])
+def test_expected_reports_missing_decision() -> None:
+    demo.EVENTS[:] = [{"kind": "result", "tool": "request_income"}]
+    with pytest.raises(demo.DemoMismatch, match="niet gezien"):
+        demo.expected("s", [("result", "request_income"), ("registry_denies", "x")])
 
 
-def test_rij_en_samenvouwen() -> None:
+def test_row_and_collapse() -> None:
     record = {
-        "tijd": "2026-10-17T15:40:33+00:00",
-        "organisatie": "lir",
-        "gebeurtenis": "toegestaan",
-        "tool": "inkomen_opvragen",
-        "dossier": "2026-0142",
+        "timestamp": "2026-10-17T15:40:33+00:00",
+        "organization": "lir",
+        "event": "allowed",
+        "tool": "request_income",
+        "case_id": "2026-0142",
         "jti": "m-abcdefghijkl",
-        "reden": "binnen_mandaat",
+        "reason": "within_delegation",
     }
-    rij = demo._rij(record)
-    assert rij[1:] == (
-        "register",
-        "toegestaan",
-        "inkomen_opvragen",
+    row = demo._row(record)
+    assert row[1:] == (
+        "registry",
+        "allowed",
+        "request_income",
         "2026-0142",
         "m-abcdefgh",
-        "binnen_mandaat",
+        "within_delegation",
     )
-    tabel = Table()
+    table = Table()
     for _ in range(7):
-        tabel.add_column("k")
-    demo._voeg_toe(tabel, rij, 3)
-    demo._voeg_toe(tabel, rij, 0)
-    demo._voeg_toe(tabel, None, 0)
-    assert tabel.row_count == 2
-    assert tabel.columns[-1]._cells[0] == "binnen_mandaat ×4"
-    assert tabel.columns[-1]._cells[1] == "binnen_mandaat"
+        table.add_column("k")
+    demo._add_to(table, row, 3)
+    demo._add_to(table, row, 0)
+    demo._add_to(table, None, 0)
+    assert table.row_count == 2
+    assert table.columns[-1]._cells[0] == "within_delegation ×4"
+    assert table.columns[-1]._cells[1] == "within_delegation"
 
 
-def test_waarnemer_registreert(capsys: pytest.CaptureFixture[str]) -> None:
-    demo.GEBEURTENISSEN.clear()
-    demo.waarnemer(
-        {"soort": "aanroep", "tool": "inkomen_opvragen", "argumenten": {"dossier": "2026-0142"}}
-    )
-    demo.waarnemer(
+def test_observer_registers(capsys: pytest.CaptureFixture[str]) -> None:
+    demo.EVENTS.clear()
+    demo.observer({"kind": "call", "tool": "request_income", "arguments": {"case_id": "2026-0142"}})
+    demo.observer(
         {
-            "soort": "presentatie",
-            "tool": "inkomen_opvragen",
-            "bekendgemaakt": ["doel", "inkomen:lezen"],
+            "kind": "presentation",
+            "tool": "request_income",
+            "disclosed": ["purpose", "income:read"],
         }
     )
-    demo.waarnemer(
+    demo.observer(
         {
-            "soort": "register_weigert",
-            "tool": "inkomen_opvragen",
-            "tekst": "GEWEIGERD door het register: mandaat_ingetrokken",
+            "kind": "registry_denies",
+            "tool": "request_income",
+            "text": "DENIED door het register: delegation_revoked",
         }
     )
-    demo.waarnemer(
+    demo.observer(
         {
-            "soort": "resultaat",
-            "tool": "inkomen_opvragen",
-            "tekst": '{"dossier": "2026-0142", "bruto_per_maand": 1430.0}',
+            "kind": "result",
+            "tool": "request_income",
+            "text": '{"case_id": "2026-0142", "gross_per_month": 1430.0}',
         }
     )
-    demo.waarnemer({"soort": "resultaat", "tool": "dossier_lezen", "tekst": '{"aanvrager": "J"}'})
-    uit = capsys.readouterr().out
-    assert "wil inkomen_opvragen(2026-0142)" in uit
-    assert "doel, inkomen:lezen" in uit
-    assert "mandaat_ingetrokken" in uit
-    assert "1430.00 per maand" in uit
-    assert "dossier gelezen (J)" in uit
-    assert len(demo.GEBEURTENISSEN) == 5
-    demo.GEBEURTENISSEN.clear()
+    demo.observer({"kind": "result", "tool": "read_case", "text": '{"applicant": "J"}'})
+    out = capsys.readouterr().out
+    assert "wil request_income(2026-0142)" in out
+    assert "purpose, income:read" in out
+    assert "delegation_revoked" in out
+    assert "1430.00 per maand" in out
+    assert "dossier gelezen (J)" in out
+    assert len(demo.EVENTS) == 5
+    demo.EVENTS.clear()
 
 
-def test_waarnemer_toont_protocolfout_met_eigen_tekst(capsys: pytest.CaptureFixture[str]) -> None:
-    demo.GEBEURTENISSEN.clear()
-    demo.waarnemer(
+def test_observer_shows_protocol_error_with_own_text(capsys: pytest.CaptureFixture[str]) -> None:
+    demo.EVENTS.clear()
+    demo.observer(
         {
-            "soort": "register_fout",
-            "tool": "inkomen_opvragen",
-            "tekst": "protocolfout (MCP -32602): Unknown tool: x",
+            "kind": "registry_error",
+            "tool": "request_income",
+            "text": "protocolfout (MCP -32602): Unknown tool: x",
         }
     )
-    uit = capsys.readouterr().out
-    assert "FOUT: protocolfout (MCP -32602): Unknown tool: x" in uit
-    assert "WEIGERT" not in uit
-    demo.GEBEURTENISSEN.clear()
+    out = capsys.readouterr().out
+    assert "ERROR: protocolfout (MCP -32602): Unknown tool: x" in out
+    assert "DENIES" not in out
+    demo.EVENTS.clear()
 
 
-def _log(pad: Path, *records: dict[str, Any]) -> Path:
-    log = Auditlog(pad, "lir")
-    for velden in records:
-        log.schrijf(**velden)
-    return pad
+def _log(path: Path, *records: dict[str, Any]) -> Path:
+    log = Auditlog(path, "lir")
+    for fields in records:
+        log.write(**fields)
+    return path
 
 
-def test_controleer_log_eist_bestaand_gevuld_en_volledig_log(tmp_path: Path) -> None:
+def test_verify_log_requires_existing_populated_and_complete_log(tmp_path: Path) -> None:
     """Een ontbrekend of leeg log is geen bewijs, ook al is een lege keten technisch intact."""
-    verwacht = [
-        {"gebeurtenis": "toegestaan", "jti": "m-1"},
-        {"gebeurtenis": "geweigerd", "reden": "mandaat_ingetrokken", "jti": "m-1"},
+    expected = [
+        {"event": "allowed", "jti": "m-1"},
+        {"event": "denied", "reason": "delegation_revoked", "jti": "m-1"},
     ]
-    with pytest.raises(demo.DemoAfwijking, match="ontbreekt"):
-        demo.controleer_log("register", tmp_path / "weg.jsonl", verwacht)
-    (tmp_path / "leeg.jsonl").touch()
-    with pytest.raises(demo.DemoAfwijking, match="leeg"):
-        demo.controleer_log("register", tmp_path / "leeg.jsonl", verwacht)
-    deels = _log(tmp_path / "deels.jsonl", {"gebeurtenis": "toegestaan", "jti": "m-1"})
-    with pytest.raises(demo.DemoAfwijking, match="mandaat_ingetrokken"):
-        demo.controleer_log("register", deels, verwacht)
-    omgekeerd = _log(
-        tmp_path / "omgekeerd.jsonl",
-        {"gebeurtenis": "geweigerd", "reden": "mandaat_ingetrokken", "jti": "m-1"},
-        {"gebeurtenis": "toegestaan", "jti": "m-1"},
+    with pytest.raises(demo.DemoMismatch, match="ontbreekt"):
+        demo.verify_log("registry", tmp_path / "gone.jsonl", expected)
+    (tmp_path / "empty.jsonl").touch()
+    with pytest.raises(demo.DemoMismatch, match="leeg"):
+        demo.verify_log("registry", tmp_path / "empty.jsonl", expected)
+    partly = _log(tmp_path / "partly.jsonl", {"event": "allowed", "jti": "m-1"})
+    with pytest.raises(demo.DemoMismatch, match="delegation_revoked"):
+        demo.verify_log("registry", partly, expected)
+    inverted = _log(
+        tmp_path / "inverted.jsonl",
+        {"event": "denied", "reason": "delegation_revoked", "jti": "m-1"},
+        {"event": "allowed", "jti": "m-1"},
     )
-    with pytest.raises(demo.DemoAfwijking, match="niet op zijn plaats"):
-        demo.controleer_log("register", omgekeerd, verwacht)
-    ander_mandaat = _log(
-        tmp_path / "ander.jsonl",
-        {"gebeurtenis": "toegestaan", "jti": "m-1"},
-        {"gebeurtenis": "geweigerd", "reden": "mandaat_ingetrokken", "jti": "m-2"},
+    with pytest.raises(demo.DemoMismatch, match="niet op zijn plaats"):
+        demo.verify_log("registry", inverted, expected)
+    other_delegation = _log(
+        tmp_path / "other.jsonl",
+        {"event": "allowed", "jti": "m-1"},
+        {"event": "denied", "reason": "delegation_revoked", "jti": "m-2"},
     )
-    with pytest.raises(demo.DemoAfwijking, match="ontbreekt of staat niet"):
-        demo.controleer_log("register", ander_mandaat, verwacht)
-    goed = _log(
-        tmp_path / "goed.jsonl",
-        {"gebeurtenis": "toegestaan", "jti": "m-1"},
-        {"gebeurtenis": "toegestaan", "jti": "m-1"},  # binnen het cache-interval: mag ertussen
-        {"gebeurtenis": "geweigerd", "reden": "mandaat_ingetrokken", "jti": "m-1", "tool": "t"},
+    with pytest.raises(demo.DemoMismatch, match="ontbreekt of staat niet"):
+        demo.verify_log("registry", other_delegation, expected)
+    correct = _log(
+        tmp_path / "correct.jsonl",
+        {"event": "allowed", "jti": "m-1"},
+        {"event": "allowed", "jti": "m-1"},  # binnen het cache-interval: mag ertussen
+        {"event": "denied", "reason": "delegation_revoked", "jti": "m-1", "tool": "t"},
     )
-    assert len(demo.controleer_log("register", goed, verwacht)) == 3
-    regels = goed.read_text(encoding="utf-8").splitlines()
-    goed.write_text("\n".join([regels[0], regels[2]]) + "\n", encoding="utf-8")
-    with pytest.raises(demo.DemoAfwijking, match="auditketen register"):
-        demo.controleer_log("register", goed, verwacht)
+    assert len(demo.verify_log("registry", correct, expected)) == 3
+    rules = correct.read_text(encoding="utf-8").splitlines()
+    correct.write_text("\n".join([rules[0], rules[2]]) + "\n", encoding="utf-8")
+    with pytest.raises(demo.DemoMismatch, match="auditketen registry"):
+        demo.verify_log("registry", correct, expected)
 
 
-class _Gereedschap:
-    def __init__(self, statussen: list[str]) -> None:
-        self.statussen = statussen
+class _ToolClient:
+    def __init__(self, statuses: list[str]) -> None:
+        self.statuses = statuses
 
-    async def voer_uit(self, naam: str, argumenten: dict[str, Any]) -> ToolMessage:
-        return ToolMessage("x", tool_call_id="c", status=self.statussen.pop(0))
+    async def execute(self, name: str, arguments: dict[str, Any]) -> ToolMessage:
+        return ToolMessage("x", tool_call_id="c", status=self.statuses.pop(0))
 
 
-def test_tot_geweigerd_bewaakt_de_ttl_grens(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_until_denied_guards_the_ttl_boundary(monkeypatch: pytest.MonkeyPatch) -> None:
     """Na `ttl` seconden mag geen aanroep meer slagen; daarvoor wel (gecachete statuslijst)."""
 
-    async def geen_pauze(_: float) -> None:
+    async def no_pause(_: float) -> None:
         return None
 
-    monkeypatch.setattr(demo.asyncio, "sleep", geen_pauze)
+    monkeypatch.setattr(demo.asyncio, "sleep", no_pause)
     monkeypatch.setattr(demo, "STATUS_TTL_S", 5)
-    nu = time.time()
-    gereedschap: Any = _Gereedschap(["success", "success", "error"])
-    geweigerd_op, laatste = asyncio.run(demo._tot_geweigerd(gereedschap, "2026-0142", nu))
-    assert laatste is not None
-    assert nu <= laatste <= geweigerd_op
-    te_laat: Any = _Gereedschap(["success"])
-    with pytest.raises(demo.DemoAfwijking, match="later dan de ttl van 5 s"):
-        asyncio.run(demo._tot_geweigerd(te_laat, "2026-0142", nu - 5))
-    meteen: Any = _Gereedschap(["error"])
-    _, geen = asyncio.run(demo._tot_geweigerd(meteen, "2026-0142", nu))
-    assert geen is None
+    now = time.time()
+    tool_client: Any = _ToolClient(["success", "success", "error"])
+    denied_op, last = asyncio.run(demo._until_denied(tool_client, "2026-0142", now))
+    assert last is not None
+    assert now <= last <= denied_op
+    too_late: Any = _ToolClient(["success"])
+    with pytest.raises(demo.DemoMismatch, match="later dan de ttl van 5 s"):
+        asyncio.run(demo._until_denied(too_late, "2026-0142", now - 5))
+    immediately: Any = _ToolClient(["error"])
+    _, no = asyncio.run(demo._until_denied(immediately, "2026-0142", now))
+    assert no is None

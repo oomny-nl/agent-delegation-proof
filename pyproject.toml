@@ -1,7 +1,7 @@
 [project]
 name = "agent-delegation-proof"
 version = "0.1.0"
-description = "Verify a delegated mandate across organisations with SD-JWT VC, selective disclosure and revocation checks."
+description = "Verify proof of delegation across organizations with SD-JWT VC, selective disclosure and revocation checks."
 readme = "README.md"
 license = "EUPL-1.2"
 authors = [{ name = "Michael Owen Meijer", email = "michael@oomny.nl" }]
@@ -22,9 +22,9 @@ dependencies = [
 llm = ["langchain-openai==1.7.4"]
 
 [project.scripts]
-mandaatbewijs-uitgever = "mandaatbewijs.uitgever.app:main"
-mandaatbewijs-verifier = "mandaatbewijs.verifier.app:main"
-mandaatbewijs-demo = "mandaatbewijs.demo:main"
+delegation-proof-issuer = "delegation_proof.issuer.app:main"
+delegation-proof-verifier = "delegation_proof.verifier.app:main"
+delegation-proof-demo = "delegation_proof.demo:main"
 
 [dependency-groups]
 dev = [
@@ -38,7 +38,7 @@ requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mandaatbewijs"]
+packages = ["src/delegation_proof"]
 
 [tool.ruff]
 line-length = 100
@@ -62,5 +62,5 @@ max-positional-args = 5
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integratie: draait tegen de echte compose-keten (uitgever, inkomensregister)"]
+markers = ["integration: runs against the local Compose stack (issuer, income_registry)"]
 addopts = "-ra"

@@ -1,0 +1,7 @@
+[
+  {
+    "iss": "http://issuer:8000",
+    "name": "Municipality of Lindevoort (fictional)",
+    "vct": ["https://oomny.nl/vct/agent_delegation/v1"]
+  }
+]

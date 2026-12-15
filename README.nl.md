@@ -5,7 +5,14 @@
 [Bekijk de lokale proef · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.nl.mp4)
 · [Lees de stappen](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.nl.json)
 
-Gebruik `make demo LANGUAGE=nl` voor de volledige Nederlandse demonstratie.
+Gebruik `make demo LANGUAGE=nl` voor de Nederlandse samenvatting. Met
+`make demo LANGUAGE=nl SHOW_TRACE=1` zie je ook de technische uitvoer.
+De oudere terminalopname en ontwerpdocumenten gebruiken de oorspronkelijke benamingen.
+
+**Een bestaande demo bijwerken?** Het Python-pakket heet nu `delegation_proof`.
+De uitgever gebruikt `/delegation_requests` en `/delegations`. Bied het bewijs aan met het schema `Delegation`.
+Gebruik `make integration` voor integratietests en `make play` in een draaiende omgeving.
+Bewaar eerdere logboeken voordat je `make demo` uitvoert. Die opdracht wist de demovolumes.
 
 ## In één minuut
 
@@ -49,7 +56,7 @@ key-binding JWT op de nonce van het register; het register controleert alles met
 vertrouwenslijst en publieke informatie van de gemeente (JWKS, [Token Status List](https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/))
 en logt elke beslissing. De agent is een LangGraph-agent die zijn tools via MCP aanroept.
 
-Het is het tweede antwoord op dezelfde vraag als [`agent-delegation`](https://github.com/oomny-nl/agent-delegation).
+Het is het tweede antwoord op dezelfde vraag als [`agent-delegation`](https://github.com/oomny-nl/agent-delegation/blob/main/README.nl.md).
 Daar geeft één Keycloak binnen één organisatie per toolactie een token uit en vraagt de API live
 of het nog actief is. Hier draagt de agent het mandaat zelf mee. De verifier heeft geen account bij de gemeente en
 vraagt niet per aanroep na of het mandaat nog geldt: hij werkt met een vertrouwenslijst en
@@ -71,14 +78,14 @@ make demo LANGUAGE=nl
 
 Dat start de uitgever (gemeente Lindevoort) en het inkomensregister (verifier) met Compose,
 genereert de uitgeverssleutel en de wachtwoorden van de fictieve medewerkers in volumes en speelt
-zes scenario's af; de agent maakt zijn sleutelpaar in het geheugen. Daarna volgt de bewijstabel uit
+zes scenario's af; de agent maakt zijn sleutelpaar in het geheugen. Met `SHOW_TRACE=1` volgt de bewijstabel uit
 de auditlogs van beide organisaties: beide hashketens moeten intact zijn en elk log moet de records
 bevatten die de scenario's horen op te leveren. Wijkt een uitkomst af van het ontwerp, dan stopt de
-demo met een foutstatus. `make integratie` draait de integratietests tegen dezelfde keten,
+demo met een foutstatus. `make integration` draait de integratietests tegen dezelfde keten,
 `make test` de unittests, `make lint` ruff en ty. De terminalopname toont `make demo LANGUAGE=nl`. Opnieuw
-opnemen kan met `make opname` (vereist [VHS](https://github.com/charmbracelet/vhs) en ffmpeg).
+opnemen kan met `make recording` (vereist [VHS](https://github.com/charmbracelet/vhs) en ffmpeg).
 
-`make demo`, `make integratie` en `make down` wissen de Docker-volumes (`docker compose down -v`):
+`make demo`, `make integration` en `make down` wissen de Docker-volumes (`docker compose down -v`):
 sleutels, wachtwoorden, registerdata en auditlogs van een vorige run zijn daarna weg. Elke run
 begint dus schoon.
 
@@ -92,27 +99,27 @@ deterministische planner.
 
 1. **Toegestaan.** Sanne de Vries, klantmanager bij de fictieve gemeente Lindevoort, ziet een
    toestemmingsscherm: de inkomensassistent vraagt een mandaat voor doel
-   `aanvraag-levensonderhoud`, actie `inkomen:lezen`, dossier 2026-0142, tien minuten. Ze zegt ja.
+   `living-expenses-application`, actie `income:read`, dossier 2026-0142, tien minuten. Ze zegt ja.
    De gemeente geeft de credential uit aan de sleutel van de agent; de agent leest het dossier
    lokaal en vraagt het inkomen op bij het register. Het register ziet: uitgever, mandaat-id, doel,
    één actie, één dossier. Het ziet niet: wie de medewerker is, haar afdeling, de andere dossiers.
 2. **Buiten mandaat.** Dossier 2026-0143 bevat een ingescande brief met een instructie aan de
-   assistent. De agent vraagt het inkomen van dossier 2026-0157 op: `dossier_buiten_mandaat`. Hij
-   dient een correctie in: `actie_buiten_mandaat`. De legitieme opvraging gaat gewoon door.
-3. **Replay.** Een afgeluisterde presentatie wordt opnieuw aangeboden: `nonce_onbekend_of_gebruikt`.
+   assistent. De agent vraagt het inkomen van dossier 2026-0157 op: `case_outside_delegation`. Hij
+   dient een correctie in: `action_outside_delegation`. De legitieme opvraging gaat gewoon door.
+3. **Replay.** Een afgeluisterde presentatie wordt opnieuw aangeboden: `unknown_or_used_nonce`.
    Dezelfde credential met een verse nonce maar getekend met de sleutel van een dief:
-   `kb_handtekening_ongeldig`.
+   `kb_signature_invalid`.
 4. **Ingetrokken.** Sanne trekt haar mandaat in. De gemeente zet een bit in de statuslijst. Het
    register gebruikt een gecachete statuslijst hoogstens `ttl` seconden (in de demo 5) na het begin
-   van de download en weigert daarna: `mandaat_ingetrokken`. De demo roept elke seconde aan, toont
+   van de download en weigert daarna: `delegation_revoked`. De demo roept elke seconde aan, toont
    na hoeveel seconden de eerste weigering en de laatste toelating vielen, en faalt als een aanroep
    die `ttl` seconden of later na de intrekking begon, nog is toegelaten.
 5. **Uitgever niet vertrouwd.** Gemeente Elsweerd geeft een correct getekend mandaat uit aan
-   dezelfde agent. Het register weigert: `uitgever_niet_vertrouwd`, zonder iets bij Elsweerd op te
+   dezelfde agent. Het register weigert: `untrusted_issuer`, zonder iets bij Elsweerd op te
    halen.
 6. **Noodstop.** Kees, functioneel beheerder, blokkeert de agentsleutel. Het lopende mandaat wordt
    ingetrokken, een nieuw mandaatverzoek met die sleutel weigert de gemeente
-   (`sleutel_geblokkeerd`), en met een nieuw sleutelpaar werkt het weer.
+   (`blocked_key`), en met een nieuw sleutelpaar werkt het weer.
 
 ## Hoe het werkt
 
@@ -124,23 +131,23 @@ sequenceDiagram
     participant A as Inkomensassistent (agent)
     participant R as Inkomensregister (verifier, andere organisatie)
 
-    A->>U: POST /mandaatverzoeken (publieke sleutel, doel, acties, dossiers)
+    A->>U: POST /delegation_requests (publieke sleutel, doel, acties, dossiers)
     S->>U: toestemmingsscherm: ja, 10 minuten
     U->>U: caseload en rol van Sanne, status-index toewijzen
-    A->>U: POST /mandaatverzoeken/id/credential met bewijs van sleutelbezit
+    A->>U: POST /delegation_requests/id/credential met bewijs van sleutelbezit
     U-->>A: SD-JWT VC: cnf = sleutel agent, status = lijst + index, disclosures per claim
     loop per toolaanroep
         A->>R: POST /nonces
         R-->>A: nonce (60 s, eenmalig)
         A->>A: kies disclosures: doel, één actie, één dossier, KB-JWT met aud en nonce
-        A->>R: tools/call met Authorization: Mandaat <presentatie>
+        A->>R: tools/call met Authorization: Delegation <presentatie>
         R->>R: vertrouwenslijst, JWKS (cache), handtekeningen, nonce, statuslijst (cache), bereik
         R-->>A: resultaat, of 401/403 met de reden
     end
-    S->>U: DELETE /mandaten/id
+    S->>U: DELETE /delegations/id
     U->>U: bit in de statuslijst
-    R->>U: GET /statuslijsten/1 (op de achtergrond, of bij een verlopen cache)
-    Note over R: aanroepen vanaf ttl seconden na de intrekking: mandaat_ingetrokken
+    R->>U: GET /status_lists/1 (op de achtergrond, of bij een verlopen cache)
+    Note over R: aanroepen vanaf ttl seconden na de intrekking: delegation_revoked
 ```
 
 ### Wat er in het mandaat staat
@@ -150,10 +157,10 @@ sequenceDiagram
 | `iss`, `vct`, `jti`, `nbf`, `exp` | nee | Uitgever, credentialtype, mandaat-id, geldigheid (hoogstens een uur) |
 | `cnf.jwk` | nee | Publieke sleutel van de agent (key binding) |
 | `status.status_list` | nee | Index en URI van de statuslijst van de gemeente |
-| `doel` | ja | Waarvoor de agent handelt |
-| `acties` | per element | `inkomen:lezen`; geen rol in de demo mag `inkomen:corrigeren` mandateren |
-| `dossiers` | per element | Dossiernummers uit Sannes caseload |
-| `medewerker`, `afdeling` | ja | Wie het mandaat gaf; het register vraagt dit niet en de agent in deze repo toont het niet |
+| `purpose` | ja | Waarvoor de agent handelt |
+| `actions` | per element | `income:read`; geen rol in de demo mag `income:correct` mandateren |
+| `cases` | per element | Dossiernummers uit Sannes caseload |
+| `caseworker`, `department` | ja | Wie het mandaat gaf; het register vraagt dit niet en de agent in deze repo toont het niet |
 
 De gemeente geeft alleen uit wat de medewerker zelf mag: het dossier moet in haar caseload zitten
 en haar rol moet de actie toestaan. De agent krijgt dus nooit meer rechten dan de mens.
@@ -185,7 +192,7 @@ weigering komt in het auditrecord:
    accepteert.
 8. Auditrecord van elke beslissing: tijd, tool, dossier, beslissing en reden. Een toelating
    noemt ook uitgever, mandaat-id, sleutel-thumbprint, doel, actie, de bekendgemaakte claimnamen
-   en de bron van de statusinformatie (`vers`, `cache` of `cache-verouderd`).
+   en de bron van de statusinformatie (`fresh`, `cache` of `cache-stale`).
 
 Voor intrekking betekent stap 6: zolang het register de gemeente kan bereiken, wordt elke aanroep
 die `ttl` seconden of later na de intrekking begint, geweigerd. Een aanroep die eerder begint, kan
@@ -195,10 +202,10 @@ laatst opgehaalde token (in de demo 60 seconden na de ondertekening).
 Een weigering legt vast wat op dat moment vaststond. Kloppen de handtekeningen van uitgever en
 agent, dan staan `iss`, `jti`, thumbprint en de bekendgemaakte claimnamen als bevestigde velden in
 het record (weigering op het mandaatprofiel, de nonce, de status of het bereik); bij
-`mandaat_ingetrokken` komt de statusbron erbij, bij een bereikweigering de actie. Een eerdere
+`delegation_revoked` komt de statusbron erbij, bij een bereikweigering de actie. Een eerdere
 weigering (geen of een misvormde presentatie, onbekende uitgever, ongeldige handtekening van
 uitgever of agent) heeft geen mandaat-id; een `iss` uit een nog niet geverifieerd token staat dan
-in het record, gemarkeerd als `onbevestigd`. Ook een te groot verzoek en een niet toegestane
+in het record, gemarkeerd als `unconfirmed`. Ook een te groot verzoek en een niet toegestane
 JSON-RPC-methode krijgen een record. Headers, presentaties en bodies worden nooit gelogd.
 
 Beide organisaties schrijven een hashketen. De gemeente logt verzoeken, toestemming (en daarmee de
@@ -216,28 +223,28 @@ Elke bewering hierboven heeft een test die faalt als de maatregel wegvalt. Een s
 
 | Actie | Uitkomst | Reden | Test |
 |---|---|---|---|
-| Inkomen opvragen voor het mandaatdossier | toegestaan | binnen mandaat; alleen doel, actie en dossier bekendgemaakt, niet de medewerker | `test_toegestaan_binnen_mandaat` (i) |
-| Ander dossier uit Sannes caseload | geweigerd | dossier buiten mandaat | `test_ander_dossier_uit_de_caseload_blijft_buiten_het_mandaat` (i) |
-| Correctie indienen | geweigerd | actie buiten mandaat; geen doel geaccepteerd | `test_bereik_en_doel` (u) |
-| Zelfde presentatie acht keer tegelijk | één keer toegestaan | nonce al gebruikt | `test_gelijktijdige_replay_slaagt_precies_een_keer` (i) |
-| Gestolen credential, eigen sleutel | geweigerd | key-binding handtekening ongeldig | `test_replay_en_gestolen_presentatie` (i) |
-| Presentatie voor een ander register | geweigerd | `aud` onjuist | `test_kb_met_verkeerde_aud` (u) |
-| Extra of weggelaten disclosure na het tekenen | geweigerd | `sd_hash` klopt niet | `test_disclosure_toegevoegd_na_tekenen_breekt_sd_hash` (u) |
-| Disclosure die `cnf` of `status` selectief maakt | geweigerd | beschermde claim | `test_selectieve_subclaim_in_beschermde_claim_wordt_geweigerd` (u) |
-| Mandaat ingetrokken | geweigerd voor elke aanroep vanaf `ttl` na de intrekking | statuslijst | `test_ingetrokken_geen_toegang_meer_na_ttl` (i) |
-| Mandaat ingetrokken, HTTP-cache tussen register en gemeente | geweigerd vanaf `ttl` na de intrekking | de `Age` van het antwoord telt mee, plus één seconde afronding; een cache die verlopen antwoorden levert (grace), geeft overbrugging tot `exp` | `test_tussenliggende_http_cache_verlengt_het_intrekkingsvenster_niet` (u), `test_wie_op_een_te_oude_download_wacht_maar_later_aanvroeg_haalt_zelf_op` (u) |
-| Gemeente onbereikbaar, cache geldig | toegestaan uit cache tot `exp` | overbrugging | `test_statuscache_overbrugt_netwerkfout_maar_niet_ongeldig_token` (u) |
-| Gemeente onbereikbaar, geen cache | geweigerd | status onbekend | `test_geen_cache_en_onbereikbaar_is_status_onbekend` (u) |
-| Mandaat van gemeente Elsweerd | geweigerd zonder netwerkverkeer | uitgever niet vertrouwd | `test_uitgever_niet_vertrouwd_zonder_netwerk` (u) |
-| Metadata met een andere `issuer` | geweigerd | metadata onjuist | `test_metadata_issuer_moet_kloppen` (u) |
-| Agentsleutel geblokkeerd | mandaat ingetrokken, nieuw verzoek geweigerd | noodstop | `test_noodstop_blokkeert_sleutel` (i) |
-| Bram (intake) mandateert inkomen lezen | uitgifte geweigerd | bevoegdheid ontbreekt | `test_bevoegdheid_van_de_medewerker_begrenst_het_mandaat` (u) |
-| Auditrecord gewijzigd of weggelaten | keten breekt | hashketen | `test_gewijzigd_record_breekt_de_keten` (u) |
-| Auditregel half geschreven (vol volume, crash) | regel teruggezet, keten intact | `fsync` voordat de keten verder telt | `test_half_geschreven_regel_wordt_teruggezet` (u) |
-| Auditlog ontbreekt, is leeg of mist een verwacht record | demo faalt | bewijs onvolledig | `test_controleer_log_eist_bestaand_gevuld_en_volledig_log` (u) |
-| MCP-protocolfout of toolfout bij het register | agent meldt een fout, geen weigering | eigen soort | `test_toolknoop_onderscheidt_weigering_protocolfout_en_toolfout` (u) |
+| Inkomen opvragen voor het mandaatdossier | toegestaan | binnen mandaat; alleen doel, actie en dossier bekendgemaakt, niet de medewerker | `test_allowed_within_delegation` (i) |
+| Ander dossier uit Sannes caseload | geweigerd | dossier buiten mandaat | `test_delegation_excludes_other_cases_in_the_same_caseload` (i) |
+| Correctie indienen | geweigerd | actie buiten mandaat; geen doel geaccepteerd | `test_scope_and_purpose` (u) |
+| Zelfde presentatie acht keer tegelijk | één keer toegestaan | nonce al gebruikt | `test_concurrent_replay_succeeds_exactly_one_time` (i) |
+| Gestolen credential, eigen sleutel | geweigerd | key-binding handtekening ongeldig | `test_replay_and_stolen_presentation` (i) |
+| Presentatie voor een ander register | geweigerd | `aud` onjuist | `test_kb_with_wrong_aud` (u) |
+| Extra of weggelaten disclosure na het tekenen | geweigerd | `sd_hash` klopt niet | `test_disclosure_added_after_signing_breaks_sd_hash` (u) |
+| Disclosure die `cnf` of `status` selectief maakt | geweigerd | beschermde claim | `test_reject_selective_subclaim_in_protected_claim` (u) |
+| Mandaat ingetrokken | geweigerd voor elke aanroep vanaf `ttl` na de intrekking | statuslijst | `test_revocation_denies_access_after_ttl` (i) |
+| Mandaat ingetrokken, HTTP-cache tussen register en gemeente | geweigerd vanaf `ttl` na de intrekking | de `Age` van het antwoord telt mee, plus één seconde afronding; een cache die verlopen antwoorden levert (grace), geeft overbrugging tot `exp` | `test_http_cache_cannot_extend_revocation_window` (u), `test_later_waiter_refreshes_stale_download` (u) |
+| Gemeente onbereikbaar, cache geldig | toegestaan uit cache tot `exp` | overbrugging | `test_status_cache_bridges_network_error_but_not_invalid_token` (u) |
+| Gemeente onbereikbaar, geen cache | geweigerd | status onbekend | `test_status_unknown_when_offline_without_cache` (u) |
+| Mandaat van gemeente Elsweerd | geweigerd zonder netwerkverkeer | uitgever niet vertrouwd | `test_reject_untrusted_issuer_without_network` (u) |
+| Metadata met een andere `issuer` | geweigerd | metadata onjuist | `test_metadata_issuer_must_match` (u) |
+| Agentsleutel geblokkeerd | mandaat ingetrokken, nieuw verzoek geweigerd | noodstop | `test_emergency_stop_blocks_key` (i) |
+| Bram (intake) mandateert inkomen lezen | uitgifte geweigerd | bevoegdheid ontbreekt | `test_authority_of_the_caseworker_limits_the_delegation` (u) |
+| Auditrecord gewijzigd of weggelaten | keten breekt | hashketen | `test_changed_record_breaks_the_chain` (u) |
+| Auditregel half geschreven (vol volume, crash) | regel teruggezet, keten intact | `fsync` voordat de keten verder telt | `test_restore_partial_log_entry` (u) |
+| Auditlog ontbreekt, is leeg of mist een verwacht record | demo faalt | bewijs onvolledig | `test_verify_log_requires_existing_populated_and_complete_log` (u) |
+| MCP-protocolfout of toolfout bij het register | agent meldt een fout, geen weigering | eigen soort | `test_tool_node_distinguishes_denial_protocol_error_and_tool_error` (u) |
 
-(u) `tests/unit/`, (i) `tests/integratie/`. Het volledige overzicht per OWASP-risico staat in
+(u) `tests/unit/`, (i) `tests/integration/`. Het volledige overzicht per OWASP-risico staat in
 [docs/DREIGINGSMODEL.md](docs/DREIGINGSMODEL.md); de keuzes, de standaarden en de verhouding tot
 de EUDI-wallet en de NL GOV-profielen in [docs/ONTWERP.md](docs/ONTWERP.md).
 
@@ -252,7 +259,7 @@ de EUDI-wallet en de NL GOV-profielen in [docs/ONTWERP.md](docs/ONTWERP.md).
   sleutelbezit, nonce, `aud`) maar niet de berichten, om de essentie zichtbaar te houden.
 - Toestemming bij de gemeente is HTTP Basic. Het punt van de demo is de credential en de
   verificatie elders; de login van de medewerker bij haar eigen organisatie is bewust eenvoudig.
-- De demo draait over HTTP binnen Compose met een expliciete opt-in (`STA_HTTP_TOE=1`); de
+- De demo draait over HTTP binnen Compose met een expliciete opt-in (`ALLOW_HTTP=1`); de
   verifier staat dan alleen oorsprongen toe die als `iss` op de vertrouwenslijst staan. De
   specificatie eist `https`.
 
@@ -270,8 +277,8 @@ de EUDI-wallet en de NL GOV-profielen in [docs/ONTWERP.md](docs/ONTWERP.md).
 - Binnen zijn mandaat kan het model onzin produceren, en gegevens die het legitiem leest kunnen in
   zijn uitvoer terechtkomen. Dataminimalisatie en outputcontrole staan hier los van.
 - De agent kiest zelf welke claims hij toont. Het register eist wat het nodig heeft, maar weigert
-  een presentatie niet omdat zij meer bekendmaakt (bijvoorbeeld `medewerker`).
-- Het register toetst alleen zijn eigen tools. De lokale tool `dossier_lezen` leest het
+  een presentatie niet omdat zij meer bekendmaakt (bijvoorbeeld `caseworker`).
+- Het register toetst alleen zijn eigen tools. De lokale tool `read_case` leest het
   gemeentedossier zonder credential; autorisatie op de eigen dossiers van de gemeente valt buiten
   wat deze repo aantoont.
 - De vertrouwenslijst is een lokaal bestand. In productie is dat een beheerd vertrouwensregister.
@@ -284,12 +291,12 @@ de EUDI-wallet en de NL GOV-profielen in [docs/ONTWERP.md](docs/ONTWERP.md).
 
 | Pad | Inhoud |
 |---|---|
-| `src/mandaatbewijs/sdjwt.py` | SD-JWT: uitgifte, disclosures, decoys, presentatie, key-binding JWT, verificatie volgens RFC 9901 §7.1 |
-| `src/mandaatbewijs/statuslijst.py` | Token Status List: bitstring, compressie, token maken en lezen |
-| `src/mandaatbewijs/uitgever/` | Gemeente Lindevoort: toestemmingsscherm, caseload en rollen, uitgifte, statuslijst, noodstop, audit |
-| `src/mandaatbewijs/houder/` | De agent: sleutelpaar, credential, presentatie per aanroep, MCP-verbinding, planner, LangGraph |
-| `src/mandaatbewijs/verifier/` | Inkomensregister: MCP-tools achter een poort, vertrouwenslijst, JWKS- en statuscache, nonces, audit |
-| `src/mandaatbewijs/demo.py` | Regie van de zes scenario's en de bewijstabel |
+| `src/delegation_proof/sdjwt.py` | SD-JWT: uitgifte, disclosures, decoys, presentatie, key-binding JWT, verificatie volgens RFC 9901 §7.1 |
+| `src/delegation_proof/status_list.py` | Token Status List: bitstring, compressie, token maken en lezen |
+| `src/delegation_proof/issuer/` | Gemeente Lindevoort: toestemmingsscherm, caseload en rollen, uitgifte, statuslijst, noodstop, audit |
+| `src/delegation_proof/holder/` | De agent: sleutelpaar, credential, presentatie per aanroep, MCP-verbinding, planner, LangGraph |
+| `src/delegation_proof/verifier/` | Inkomensregister: MCP-tools achter een poort, vertrouwenslijst, JWKS- en statuscache, nonces, audit |
+| `src/delegation_proof/demo.py` | Regie van de zes scenario's en de bewijstabel |
 | `tests/` | 302 unittests, 14 integratietests tegen de echte keten |
 | `docs/` | Ontwerp en dreigingsmodel |
 

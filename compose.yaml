@@ -1,53 +1,52 @@
-# Lokale demoketen: uitgever (gemeente Lindevoort), inkomensregister (verifier) en, op verzoek,
-# demo en tests. Start alles met: make demo
+# Run make demo to start the municipal issuer and the income registry.
 name: agent-delegation-proof
 
-x-omgeving: &omgeving
-  UITGEVER_ISS: http://uitgever:8000
-  VERIFIER_AUD: http://inkomensregister:8000
-  STATUSLIJST_TTL: "5"
-  STATUSLIJST_GELDIG: "60"
-  STA_HTTP_TOE: "1"
+x-environment: &environment
+  ISSUER_ISS: http://issuer:8000
+  VERIFIER_AUD: http://income-registry:8000
+  STATUS_LIST_TTL: "5"
+  STATUS_LIST_VALID: "60"
+  ALLOW_HTTP: "1"
   TZ: Europe/Amsterdam
 
 x-app: &app
   build: .
-  image: agent-delegation-proof:lokaal
+  image: agent-delegation-proof:local
 
 services:
-  uitgever:
+  issuer:
     <<: *app
-    command: ["mandaatbewijs-uitgever"]
+    command: ["delegation-proof-issuer"]
     environment:
-      <<: *omgeving
-      UITGEVER_DATA: /data
+      <<: *environment
+      ISSUER_DATA: /data
     volumes:
-      - data-uitgever:/data
+      - data-issuer:/data
     ports:
       - "127.0.0.1:8001:8000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/gezond', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 3s
       timeout: 5s
       retries: 20
 
-  inkomensregister:
+  income-registry:
     <<: *app
-    command: ["mandaatbewijs-verifier"]
+    command: ["delegation-proof-verifier"]
     environment:
-      <<: *omgeving
+      <<: *environment
       VERIFIER_DATA: /data
-      VERTROUWENSLIJST: /app/vertrouwenslijst.json
-      STATUS_VERVERS_S: "5"
+      TRUST_LIST: /app/trust_list.json
+      STATUS_REFRESH_S: "5"
     volumes:
       - data-verifier:/data
     ports:
       - "127.0.0.1:8002:8000"
     depends_on:
-      uitgever:
+      issuer:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/gezond', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 3s
       timeout: 5s
       retries: 20
@@ -55,13 +54,13 @@ services:
   demo:
     <<: *app
     profiles: ["demo"]
-    command: ["mandaatbewijs-demo"]
+    command: ["delegation-proof-demo"]
     environment:
-      <<: *omgeving
-      UITGEVER_DATA: /data-uitgever
+      <<: *environment
+      ISSUER_DATA: /data-issuer
       VERIFIER_DATA: /data-verifier
-      DEMO_BREEDTE: ${DEMO_BREEDTE:-118}
-      PLANNER: ${PLANNER:-deterministisch}
+      DEMO_WIDTH: ${DEMO_WIDTH:-118}
+      PLANNER: ${PLANNER:-deterministic}
       DEMO_TEMPO: ${DEMO_TEMPO:-0}
       AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
       AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-}
@@ -71,27 +70,27 @@ services:
       OPENAI_MODEL: ${OPENAI_MODEL:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     volumes:
-      - data-uitgever:/data-uitgever:ro
+      - data-issuer:/data-issuer:ro
       - data-verifier:/data-verifier:ro
     depends_on:
-      inkomensregister:
+      income-registry:
         condition: service_healthy
 
   tests:
     <<: *app
     profiles: ["tests"]
-    command: ["pytest", "-m", "integratie", "-v", "-p", "no:cacheprovider"]
+    command: ["pytest", "-m", "integration", "-v", "-p", "no:cacheprovider"]
     environment:
-      <<: *omgeving
-      UITGEVER_DATA: /data-uitgever
+      <<: *environment
+      ISSUER_DATA: /data-issuer
       VERIFIER_DATA: /data-verifier
     volumes:
-      - data-uitgever:/data-uitgever:ro
+      - data-issuer:/data-issuer:ro
       - data-verifier:/data-verifier:ro
     depends_on:
-      inkomensregister:
+      income-registry:
         condition: service_healthy
 
 volumes:
-  data-uitgever:
+  data-issuer:
   data-verifier:

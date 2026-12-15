@@ -1,5 +1,9 @@
 # Ontwerp: een agentmandaat als verifieerbare credential over organisatiegrenzen heen
 
+> Dit ontwerp beschrijft de oorspronkelijke versie. De huidige API, configuratie en opdrachten
+> gebruiken Engelse namen. Zie de [Nederlandse handleiding](../README.nl.md) en de
+> [actuele tests per risico](DREIGINGSMODEL.md).
+
 Ontwerp van 17-10-2026, bijgewerkt 18-10-2026. Repo: `agent-delegation-proof`.
 
 "Mandaat" is in deze repo een technische werkterm: de afgebakende bevoegdheid die een medewerker

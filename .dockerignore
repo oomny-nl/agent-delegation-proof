@@ -6,7 +6,7 @@
 !README.md
 !src/
 !tests/
-!vertrouwenslijst.json
+!trust_list.json
 **/__pycache__/
 **/*.pyc
 **/.env*
