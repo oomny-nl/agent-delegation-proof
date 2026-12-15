@@ -5,11 +5,7 @@ lang: nl
 
 # Agentmandaat over organisatiegrenzen
 
-![](../beeld/kop.jpg){.kop}
-
 **Een mandaat dat een AI-agent zelf meedraagt, controleerbaar door een andere organisatie.**
-
-Michael Owen Meijer, Oomny B.V. · senior identity-architect en AI-engineer voor overheid en cloud
 
 ## Het probleem
 
@@ -53,7 +49,7 @@ de tests. Een eerlijke paragraaf over wat dit niet oplost.
 
 Het formaat is dat van de EUDI-wallet, hier zonder wallet en zonder claim van conformiteit.
 
-## Waarom van mij
+## Over de maker · Michael Owen Meijer
 
 Identity en security sinds 2011, bijna acht jaar voor de vier grote gemeenten, met federatie over
 organisatiegrenzen als kern: koppelingen tussen de gemeenten en een gedeelde voorziening met ADFS en
@@ -61,4 +57,5 @@ Entra ID, SCIM-provisioning, en Keycloak (API-toegang sinds oktober 2026 in prod
 bouw ik AI-agents met tool calling en MCP. Een agent die bij een andere organisatie aanklopt, vraagt
 hetzelfde vertrouwen, maar dan per mandaat.
 
-**Repo:** github.com/oomny-nl/agent-delegation-proof · **Site:** www.oomny.nl · **Mail:** michael@oomny.nl
+[Broncode](https://github.com/oomny-nl/agent-delegation-proof) · [Website](https://www.oomny.nl)
+· [Contact](mailto:michael@oomny.nl)

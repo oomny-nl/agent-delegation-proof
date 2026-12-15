@@ -1,4 +1,4 @@
-![Oomny · Proof of delegation](assets/cover.en.svg)
+![Lindevoort · Proof of delegation](assets/cover.en.svg)
 
 # How does another organization verify an agent’s authority?
 

@@ -5,11 +5,7 @@ lang: en
 
 # Proof of delegation across organizations
 
-![](../beeld/kop.jpg){.kop}
-
 **How can a registry verify an AI agent’s authority without creating a local account?**
-
-Michael Owen Meijer, Oomny B.V. · senior identity architect and AI engineer for government and cloud
 
 ## The problem
 
@@ -51,7 +47,7 @@ tests for each risk. An honest section on what this does not solve.
 
 The format is that of the EUDI Wallet, here without a wallet and with no claim of conformance.
 
-## Why me
+## About the author · Michael Owen Meijer
 
 Identity and security since 2011, nearly eight years for the four largest Dutch municipalities, with
 federation across organizations at the core: connections between the municipalities and a shared
@@ -59,4 +55,5 @@ service with ADFS and Entra ID, SCIM provisioning, and Keycloak (API access in p
 since October 2026). Since 2026 I have been building AI agents with tool calling and MCP. An agent
 that calls on another organization needs the same trust, but for each delegation.
 
-**Repo:** github.com/oomny-nl/agent-delegation-proof · **Site:** www.oomny.nl · **Mail:** michael@oomny.nl
+[Source code](https://github.com/oomny-nl/agent-delegation-proof) · [Website](https://www.oomny.nl)
+· [Contact](mailto:michael@oomny.nl)

@@ -1,4 +1,4 @@
-![Oomny · Mandaatbewijs](assets/cover.nl.svg)
+![Lindevoort · Mandaatbewijs](assets/cover.nl.svg)
 
 # Hoe controleert een andere organisatie het mandaat?
 
