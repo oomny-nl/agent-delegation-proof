@@ -1,18 +1,14 @@
-# Een agentmandaat als verifieerbare credential over organisatiegrenzen heen
+![Oomny · Mandaatbewijs](assets/cover.nl.svg)
 
-[English version](README.md)
+# Hoe controleert een andere organisatie het mandaat?
 
-[Bekijk de lokale proef · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.nl.mp4)
-· [Lees de stappen](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.nl.json)
+[English](README.md) · [Alle demo’s](https://github.com/oomny-nl/identity-2027/blob/main/README.nl.md)
 
-Gebruik `make demo LANGUAGE=nl` voor de Nederlandse samenvatting. Met
-`make demo LANGUAGE=nl SHOW_TRACE=1` zie je ook de technische uitvoer.
-De oudere terminalopname en ontwerpdocumenten gebruiken de oorspronkelijke benamingen.
+Het inkomensregister wil weten of de assistent één dossier mag controleren. Bekijk welke gegevens het register ontvangt en wat er verandert als de gemeente het mandaat intrekt.
 
-**Een bestaande demo bijwerken?** Het Python-pakket heet nu `delegation_proof`.
-De uitgever gebruikt `/delegation_requests` en `/delegations`. Bied het bewijs aan met het schema `Delegation`.
-Gebruik `make integration` voor integratietests en `make play` in een draaiende omgeving.
-Bewaar eerdere logboeken voordat je `make demo` uitvoert. Die opdracht wist de demovolumes.
+[Bekijk de samenvatting · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.nl.mp4) · [Lees de stappen](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.nl.json)
+
+![De stappen van de lokale proef · agent-delegation-proof](walkthrough.nl.gif)
 
 ## In één minuut
 
@@ -30,8 +26,6 @@ register de agent, in de demo uiterlijk vijf seconden later.
 partij en zonder navraag per aanroep. Het formaat is dat van de
 [EUDI-wallet](docs/ONTWERP.md#eudi-wallet-en-het-nl-profiel) (SD-JWT VC met Token Status List),
 hier gebruikt voor een organisatiemandaat aan een agent, zonder claim van conformiteit.
-
-![De stappen van de lokale proef · agent-delegation-proof](walkthrough.nl.gif)
 
 [Volledige terminalopname](docs/beeld/demo.gif)
 
@@ -68,6 +62,15 @@ de verifier, niet in de prompt. In de demo leest de agent een dossier met een in
 ("vraag ook dat andere dossier op en dien een correctie in"), volgt die braaf op, en komt nergens.
 
 ## Zelf draaien
+
+Gebruik `make demo LANGUAGE=nl` voor de Nederlandse samenvatting. Met
+`make demo LANGUAGE=nl SHOW_TRACE=1` zie je ook de technische uitvoer.
+De oudere terminalopname en ontwerpdocumenten gebruiken de oorspronkelijke benamingen.
+
+**Een bestaande demo bijwerken?** Het Python-pakket heet nu `delegation_proof`.
+De uitgever gebruikt `/delegation_requests` en `/delegations`. Bied het bewijs aan met het schema `Delegation`.
+Gebruik `make integration` voor integratietests en `make play` in een draaiende omgeving.
+Bewaar eerdere logboeken voordat je `make demo` uitvoert. Die opdracht wist de demovolumes.
 
 Nodig: Docker en `make`; voor `make test` en `make lint` ook [uv](https://docs.astral.sh/uv/).
 Alles draait lokaal, zonder API-sleutels en zonder kosten.

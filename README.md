@@ -1,18 +1,14 @@
-# Proof of delegation across organizations
+![Oomny · Proof of delegation](assets/cover.en.svg)
 
-[Nederlandse versie](README.nl.md)
+# How does another organization verify an agent’s authority?
 
-[Watch the local replay · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.en.mp4)
-· [Read the transcript](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.en.json)
+[Nederlands](README.nl.md) · [All demos](https://github.com/oomny-nl/identity-2027)
 
-`make demo` runs the live checks and prints an English summary. Use `make demo LANGUAGE=nl`
-for the Dutch summary. Add `SHOW_TRACE=1` for the detailed Dutch trace with API identifiers.
-The archived terminal recording and original Dutch design notes use earlier names.
+The income registry needs proof that the assistant may check one case. See which details it receives and what changes when the municipality revokes access.
 
-**Upgrading an existing lab?** The Python package is now `delegation_proof`.
-The issuer uses `/delegation_requests` and `/delegations`. Present credentials with the `Delegation` scheme.
-Use `make integration` for integration tests and `make play` on an existing stack.
-Keep any prior audit evidence before running `make demo`, which resets the lab volumes.
+[Watch the summary · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.en.mp4) · [Read the transcript](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.en.json)
+
+![Local outcomes in order · agent-delegation-proof](walkthrough.en.gif)
 
 ## In one minute
 
@@ -30,8 +26,6 @@ refuses the agent, in the demo within five seconds.
 every party and without a lookup on every call. The format is that of the
 [EUDI Wallet](docs/ONTWERP.md#eudi-wallet-en-het-nl-profiel) (SD-JWT VC with Token Status List),
 used here for an organizational delegation to an agent, with no claim of conformance.
-
-![Local outcomes in order · agent-delegation-proof](walkthrough.en.gif)
 
 [Full terminal recording in Dutch](docs/beeld/demo.gif)
 
@@ -69,6 +63,15 @@ instruction ("also look up that other case and file a correction"), dutifully fo
 nowhere.
 
 ## Run it yourself
+
+`make demo` runs the live checks and prints an English summary. Use `make demo LANGUAGE=nl`
+for the Dutch summary. Add `SHOW_TRACE=1` for the detailed Dutch trace with API identifiers.
+The archived terminal recording and original Dutch design notes use earlier names.
+
+**Upgrading an existing lab?** The Python package is now `delegation_proof`.
+The issuer uses `/delegation_requests` and `/delegations`. Present credentials with the `Delegation` scheme.
+Use `make integration` for integration tests and `make play` on an existing stack.
+Keep any prior audit evidence before running `make demo`, which resets the lab volumes.
 
 Requirements: Docker and `make`; `make test` and `make lint` also need
 [uv](https://docs.astral.sh/uv/). Everything runs locally, without API keys and without cost.
