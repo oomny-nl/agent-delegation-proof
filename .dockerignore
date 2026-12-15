@@ -1,0 +1,14 @@
+# Only files copied by the lab Dockerfile belong in the build context.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!README.md
+!src/
+!tests/
+!vertrouwenslijst.json
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.pem
+**/*.key

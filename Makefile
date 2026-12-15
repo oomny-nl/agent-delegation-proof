@@ -1,3 +1,5 @@
+LANGUAGE ?= en
+export LANGUAGE
 .PHONY: demo up speel opname integratie test lint check down
 
 COMPOSE := docker compose --progress quiet
@@ -18,7 +20,7 @@ up: .env
 
 ## speel: speel de scenario's af tegen de draaiende keten
 speel:
-	@$(COMPOSE) run --rm demo
+	@$(COMPOSE) run --rm -e LANGUAGE demo
 
 ## opname: neem de demo op met VHS (demo/demo.tape) en maak er een gif van voor de README
 ## vereist vhs en ffmpeg op de host
@@ -27,7 +29,7 @@ speel:
 opname: up
 	@$(COMPOSE) run --rm demo > /dev/null
 	$(MAKE) up
-	vhs demo/demo.tape
+	LANGUAGE=nl vhs demo/demo.tape
 	ffmpeg -nostdin -y -loglevel error -i demo/demo.mp4 \
 		-vf "fps=6,scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=24:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" \
 		docs/beeld/demo.gif

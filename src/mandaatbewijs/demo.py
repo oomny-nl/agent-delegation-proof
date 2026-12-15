@@ -717,8 +717,27 @@ async def hoofd() -> None:
 def main() -> None:
     """Startpunt van `mandaatbewijs-demo`; eindigt met foutstatus als een uitkomst afwijkt."""
     try:
-        asyncio.run(hoofd())
+        language = os.environ.get("LANGUAGE", "nl")
+        if language not in {"en", "nl"}:
+            raise ValueError("Choose LANGUAGE=en or LANGUAGE=nl")
+        if language == "nl" or os.environ.get("PLANNER", "deterministisch") != "deterministisch":
+            asyncio.run(hoofd())
+            return
+        console.print("[bold]Cross-organisation mandates | Running live checks[/bold]")
+        with console.capture():
+            asyncio.run(hoofd())
+        console.print("1. The register accepts a mandate for one income enquiry.")
+        console.print("2. A request for a different file falls outside the mandate.")
+        console.print("3. A repeated presentation is refused.")
+        console.print("4. Revocation takes effect after a status list refresh.")
+        console.print("5. The register rejects an issuer outside its trust list.")
+        console.print("6. The emergency stop blocks the agent key.")
+        console.print("7. Both the issuer and register check their audit trails.")
+        console.print("[bold green]All scenario checks passed.[/bold green]")
     except (PortemonneeFout, DemoAfwijking, httpx2.HTTPError) as fout:
+        if os.environ.get("LANGUAGE") == "en":
+            console.print("[bold red]Demo failed. Run with LANGUAGE=nl for the trace.[/bold red]")
+            raise SystemExit(1) from fout
         console.print(f"[bold red]Demo wijkt af van het ontwerp: {fout}[/bold red]")
         raise SystemExit(1) from fout
 

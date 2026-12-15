@@ -1,6 +1,6 @@
 # Ontwerp: een agentmandaat als verifieerbare credential over organisatiegrenzen heen
 
-Ontwerp van 17-10-2026, bijgewerkt 18-10-2026. Repo: `agent-mandaatbewijs`.
+Ontwerp van 17-10-2026, bijgewerkt 18-10-2026. Repo: `agent-delegation-proof`.
 
 "Mandaat" is in deze repo een technische werkterm: de afgebakende bevoegdheid die een medewerker
 aan een agent geeft, vastgelegd in een door de organisatie ondertekende credential. Het is geen
@@ -9,16 +9,16 @@ bestuursrechtelijk mandaat in de zin van de Awb.
 ## 1. Doel en lezer
 
 Een publiek, reproduceerbaar bewijsstuk, als tweede antwoord op dezelfde vraag als
-[`agent-mandaat`](https://github.com/oomny-nl/agent-mandaat): hoe krijgt een AI-agent precies de
+[`agent-delegation`](https://github.com/oomny-nl/agent-delegation): hoe krijgt een AI-agent precies de
 bevoegdheid die een medewerker hem geeft, niet meer, tijdelijk en intrekbaar, met een auditspoor?
 
-`agent-mandaat` lost dat op binnen één organisatie: één Keycloak geeft per toolactie een token uit
+`agent-delegation` lost dat op binnen één organisatie: één Keycloak geeft per toolactie een token uit
 en de API vraagt die Keycloak live of het token nog actief is. Dat model kan ook over
 organisatiegrenzen heen werken: een externe API kan de uitgever van de gemeente vertrouwen en
 toegang krijgen tot zijn introspectie-endpoint. Het vraagt dan wel per aanroep een live verbinding
 met de gemeente en een registratie van elke externe API bij de gemeente. Introspectie (RFC 7662)
 geeft metadata over het token terug en de autorisatieserver kan die per ontvanger beperken; in
-`agent-mandaat` ziet de API de claims omdat zij het JWT zelf ontvangt. Het verschil zit dus niet in
+`agent-delegation` ziet de API de claims omdat zij het JWT zelf ontvangt. Het verschil zit dus niet in
 wat introspectie onthult, maar in de live afhankelijkheid en de registratie.
 
 Dit bewijsstuk maakt een andere vertrouwens- en beschikbaarheidskeuze, uit de wereld van
@@ -33,7 +33,7 @@ verifieerbare credentials:
   informatie van de uitgever: een JWKS en een statuslijst. Geen live vraag per aanroep, geen
   account, geen gedeeld geheim.
 
-Lezers: dezelfde als bij `agent-mandaat`: CISO's en security-architecten bij Rijk,
+Lezers: dezelfde als bij `agent-delegation`: CISO's en security-architecten bij Rijk,
 uitvoeringsorganisaties en gemeenten; IAM- en platformteams die agents moeten toelaten over
 organisatiegrenzen heen. In vijf minuten (README) zien dat het werkt; in een uur (code, tests,
 dreigingsmodel) controleren dat het klopt.
@@ -97,7 +97,7 @@ volledig (zie §7 hieronder) en elke weigeringsregel heeft een negatieve test. D
 `X9yH0Ajrdm1Oij4tWso9UzzKJvPoDxwmuEcO3XAdRC0`, en de statuslijst `eNrbuRgAAhcBXQ` met de zestien
 bits uit §4.1 van de statuslijst-draft). Overige keuzes: FastAPI voor de uitgever; de verifier is
 een MCP-server (Python MCP SDK 2.3.0) met Starlette-routes achter een ASGI-poort; LangGraph voor de
-agent, zoals in `agent-mandaat`.
+agent, zoals in `agent-delegation`.
 
 ### EUDI-wallet en het NL-profiel
 
@@ -611,7 +611,7 @@ Daarna de bewijstabel: de records van beide auditlogs op tijd gesorteerd (tijd, 
 mandaat, actie, dossier, uitkomst, reden), met de ketencontrole van beide logs en de controle dat
 elk log de verwachte records van de scenario's bevat.
 
-Optioneel `PLANNER=llm` zoals in `agent-mandaat`: een echt model via LangChain krijgt de echte
+Optioneel `PLANNER=llm` zoals in `agent-delegation`: een echt model via LangChain krijgt de echte
 toolschema's; de uitkomstcontroles gelden dan niet.
 
 ## 11. Architectuur

@@ -61,4 +61,4 @@ service with ADFS and Entra ID, SCIM provisioning, and Keycloak (API access in p
 since October 2026). Since 2026 I have been building AI agents with tool calling and MCP. An agent
 that calls on another organisation needs the same trust, but per mandate.
 
-**Repo:** github.com/oomny-nl/agent-mandaatbewijs · **Site:** www.oomny.nl · **Mail:** michael@oomny.nl
+**Repo:** github.com/oomny-nl/agent-delegation-proof · **Site:** www.oomny.nl · **Mail:** michael@oomny.nl

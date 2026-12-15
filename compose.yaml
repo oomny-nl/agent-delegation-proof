@@ -1,6 +1,6 @@
 # Lokale demoketen: uitgever (gemeente Lindevoort), inkomensregister (verifier) en, op verzoek,
 # demo en tests. Start alles met: make demo
-name: agent-mandaatbewijs
+name: agent-delegation-proof
 
 x-omgeving: &omgeving
   UITGEVER_ISS: http://uitgever:8000
@@ -12,7 +12,7 @@ x-omgeving: &omgeving
 
 x-app: &app
   build: .
-  image: agent-mandaatbewijs:lokaal
+  image: agent-delegation-proof:lokaal
 
 services:
   uitgever:

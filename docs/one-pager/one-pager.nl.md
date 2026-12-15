@@ -61,4 +61,4 @@ Entra ID, SCIM-provisioning, en Keycloak (API-toegang sinds oktober 2026 in prod
 bouw ik AI-agents met tool calling en MCP. Een agent die bij een andere organisatie aanklopt, vraagt
 hetzelfde vertrouwen, maar dan per mandaat.
 
-**Repo:** github.com/oomny-nl/agent-mandaatbewijs · **Site:** www.oomny.nl · **Mail:** michael@oomny.nl
+**Repo:** github.com/oomny-nl/agent-delegation-proof · **Site:** www.oomny.nl · **Mail:** michael@oomny.nl

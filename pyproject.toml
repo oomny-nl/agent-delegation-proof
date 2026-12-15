@@ -1,7 +1,7 @@
 [project]
-name = "agent-mandaatbewijs"
+name = "agent-delegation-proof"
 version = "0.1.0"
-description = "Een agentmandaat als verifieerbare credential (SD-JWT VC) over organisatiegrenzen heen: uitgever, houder (LangGraph-agent) en verifier (MCP)"
+description = "Verify a delegated mandate across organisations with SD-JWT VC, selective disclosure and revocation checks."
 readme = "README.md"
 license = "EUPL-1.2"
 authors = [{ name = "Michael Owen Meijer", email = "michael@oomny.nl" }]
