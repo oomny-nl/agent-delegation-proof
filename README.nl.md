@@ -2,13 +2,13 @@
 
 # Hoe controleert een andere organisatie het mandaat?
 
-[English](README.md) · [Alle demo’s](https://github.com/oomny-nl/identity-2027/blob/main/README.nl.md)
+[English](README.md) · [Alle demo’s](https://github.com/oomny-nl/.github/blob/main/profile/README.nl.md)
 
 Het inkomensregister wil weten of de assistent één dossier mag controleren. Bekijk welke gegevens het register ontvangt en wat er verandert als de gemeente het mandaat intrekt.
 
-[Bekijk de samenvatting · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.nl.mp4) · [Lees de stappen](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.nl.json)
+[Bekijk de samenvatting · 64 s](walkthroughs/agent-delegation-proof.nl.mp4) · [Lees de stappen](walkthroughs/agent-delegation-proof.nl.md)
 
-![De stappen van de lokale proef · agent-delegation-proof](walkthrough.nl.gif)
+[![De stappen van de lokale proef · agent-delegation-proof](walkthrough.nl.gif)](walkthroughs/agent-delegation-proof.nl.mp4)
 
 ## In één minuut
 
@@ -31,8 +31,8 @@ hier gebruikt voor een organisatiemandaat aan een agent, zonder claim van confor
 
 Achter deze repo zit bijna acht jaar identitywerk voor de vier grote gemeenten: federatie,
 SCIM-provisioning en Keycloak als opvolger van Azure AD B2C (API-toegang sinds oktober 2026 in
-productie). Michael Owen Meijer ([Oomny B.V.](https://www.oomny.nl)) trekt dat werk in [drie
-demo's](https://github.com/oomny-nl) door naar AI-agents.
+productie). Michael Owen Meijer ([Oomny B.V.](https://www.oomny.nl)) trekt dat werk door naar
+[drie demo’s over AI-agents](https://github.com/oomny-nl/.github/blob/main/profile/README.nl.md).
 
 ## Het scenario
 

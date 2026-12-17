@@ -2,13 +2,13 @@
 
 # How does another organization verify an agent’s authority?
 
-[Nederlands](README.nl.md) · [All demos](https://github.com/oomny-nl/identity-2027)
+[Nederlands](README.nl.md) · [All demos](https://github.com/oomny-nl)
 
 The income registry needs proof that the assistant may check one case. See which details it receives and what changes when the municipality revokes access.
 
-[Watch the summary · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.en.mp4) · [Read the transcript](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/agent-delegation-proof.en.json)
+[Watch the summary · 64 s](walkthroughs/agent-delegation-proof.en.mp4) · [Read the transcript](walkthroughs/agent-delegation-proof.en.md)
 
-![Local outcomes in order · agent-delegation-proof](walkthrough.en.gif)
+[![Local outcomes in order · agent-delegation-proof](walkthrough.en.gif)](walkthroughs/agent-delegation-proof.en.mp4)
 
 ## In one minute
 
@@ -32,7 +32,7 @@ used here for an organizational delegation to an agent, with no claim of conform
 Behind this repository are nearly eight years of identity work for the four largest Dutch
 municipalities: federation, SCIM provisioning and Keycloak as the successor to Azure AD B2C (API
 access in production since October 2026). Michael Owen Meijer ([Oomny B.V.](https://www.oomny.nl))
-extends that work to AI agents in [three demos](https://github.com/oomny-nl).
+extends that work to AI agents in [three agent demos](https://github.com/oomny-nl).
 
 ## The scenario
 
