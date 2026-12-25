@@ -308,6 +308,40 @@ def test_emergency_stop_blocks_key_and_revokes_in(
     assert [(r["administrator"], r["jkt"]) for r in emergency_stop] == [("kees", key.jkt)]
 
 
+def test_emergency_stop_denies_open_requests_of_that_key_only(
+    issuer_client: TestClient, issuer: Service
+) -> None:
+    blocked, other = KeyPair.new(), KeyPair.new()
+
+    def ask(key: KeyPair) -> str:
+        reply = issuer_client.post(
+            "/delegation_requests",
+            json={
+                "agent_jwk": key.public_jwk,
+                "caseworker": "sanne",
+                "purpose": "reassessment",
+                "actions": ["income:read"],
+                "cases": ["2026-0142"],
+            },
+        )
+        return str(reply.json()["id"])
+
+    submitted, approved, untouched = ask(blocked), ask(blocked), ask(other)
+    issuer_client.post(
+        f"/delegation_requests/{approved}/consent",
+        json={"decision": "ja", "validity_s": 300},
+        auth=login(issuer, "sanne"),
+    )
+    assert issuer.registry.request(approved).status == "approved"
+    stop = issuer_client.post(
+        "/emergency_stop", json={"jkt": blocked.jkt}, auth=login(issuer, "kees")
+    )
+    assert stop.status_code == 200
+    assert issuer.registry.request(submitted).status == "denied"
+    assert issuer.registry.request(approved).status == "denied"
+    assert issuer.registry.request(untouched).status == "submitted"
+
+
 def test_agent_jwk_must_public_and_p256_are(issuer_client: TestClient) -> None:
     private = KeyPair.new().key.as_dict(private=True)
     reply = issuer_client.post(

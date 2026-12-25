@@ -298,7 +298,7 @@ the EUDI wallet and the Dutch NL GOV profiles are in [docs/DESIGN.md](docs/DESIG
 | `src/delegation_proof/holder/` | The agent: key pair, credential, presentation per call, MCP connection, planner, LangGraph |
 | `src/delegation_proof/verifier/` | Income register: MCP tools behind a gateway, trust list, JWKS and status cache, nonces, audit |
 | `src/delegation_proof/demo.py` | Orchestration of the six scenarios and the evidence table |
-| `tests/` | 302 unit tests, 14 integration tests against the real chain |
+| `tests/` | 303 unit tests, 14 integration tests against the real chain |
 | `docs/` | Design and threat model, in English and Dutch |
 
 Quality: `ruff`, `ty`, `pytest`, the Compose chain and gitleaks in CI. Versions are pinned

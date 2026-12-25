@@ -300,7 +300,7 @@ de EUDI-wallet en de NL GOV-profielen in [docs/DESIGN.nl.md](docs/DESIGN.nl.md).
 | `src/delegation_proof/holder/` | De agent: sleutelpaar, credential, presentatie per aanroep, MCP-verbinding, planner, LangGraph |
 | `src/delegation_proof/verifier/` | Inkomensregister: MCP-tools achter een poort, vertrouwenslijst, JWKS- en statuscache, nonces, audit |
 | `src/delegation_proof/demo.py` | Regie van de zes scenario's en de bewijstabel |
-| `tests/` | 302 unittests, 14 integratietests tegen de echte keten |
+| `tests/` | 303 unittests, 14 integratietests tegen de echte keten |
 | `docs/` | Ontwerp en dreigingsmodel, in het Nederlands en Engels |
 
 Kwaliteit: `ruff`, `ty`, `pytest`, de compose-keten en gitleaks in CI. Versies zijn exact gepind:
