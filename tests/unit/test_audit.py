@@ -56,7 +56,7 @@ def test_omitted_record_breaks_the_chain(tmp_path: Path) -> None:
 
 
 def test_removed_tail_remains_unnoticed(tmp_path: Path) -> None:
-    """Bekende beperking (ONTWERP §9): zonder extern anker valideert een afgeknotte keten."""
+    """Bekende beperking (DESIGN §9): zonder extern anker valideert een afgeknotte keten."""
     path = tmp_path / "audit.jsonl"
     log = Auditlog(path, "lir")
     for i in range(3):

@@ -421,7 +421,7 @@ class Registry:
             ).fetchall()
             db.execute(
                 "UPDATE requests SET status = 'denied' WHERE jkt = ? "
-                "AND status IN ('ingediend', 'goedgekeurd')",
+                "AND status IN ('submitted', 'approved')",
                 (jkt,),
             )
             revoked = [r["id"] for r in rows]

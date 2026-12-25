@@ -24,7 +24,7 @@ refuses the agent, in the demo within five seconds.
 
 **What it delivers.** An agent that acts across organizational boundaries without an account at
 every party and without a lookup on every call. The format is that of the
-[EUDI Wallet](docs/ONTWERP.md#eudi-wallet-en-het-nl-profiel) (SD-JWT VC with Token Status List),
+[EUDI Wallet](docs/DESIGN.md#eudi-wallet-and-the-dutch-profile) (SD-JWT VC with Token Status List),
 used here for an organizational delegation to an agent, with no claim of conformance.
 
 [Full terminal recording in Dutch](docs/beeld/demo.gif)
@@ -66,7 +66,7 @@ nowhere.
 
 `make demo` runs the live checks and prints an English summary. Use `make demo LANGUAGE=nl`
 for the Dutch summary. Add `SHOW_TRACE=1` for the detailed Dutch trace with API identifiers.
-The archived terminal recording and original Dutch design notes use earlier names.
+The archived terminal recording uses earlier names.
 
 **Upgrading an existing lab?** The Python package is now `delegation_proof`.
 The issuer uses `/delegation_requests` and `/delegations`. Present credentials with the `Delegation` scheme.
@@ -205,7 +205,7 @@ verify, `iss`, `jti`, thumbprint and the disclosed claim names are recorded as c
 (refusal on the delegation profile, the nonce, the status or the scope); `delegation_revoked` adds
 the status source, a scope refusal the action. An earlier refusal (no or a malformed presentation,
 unknown issuer, invalid signature of issuer or agent) has no delegation ID; an `iss` from a token that
-has not been verified yet is recorded and marked as `unconfirmed` (unconfirmed). An oversized
+has not been verified yet is recorded and marked as `unconfirmed`. An oversized
 request and a disallowed JSON-RPC method also get a record. Headers, presentations and bodies are
 never logged.
 
@@ -246,9 +246,8 @@ Every claim above has a test that fails when the measure is removed. A selection
 | MCP protocol error or tool error at the registry | agent reports an error, not a refusal | separate kind | `test_tool_node_distinguishes_denial_protocol_error_and_tool_error` (u) |
 
 (u) `tests/unit/`, (i) `tests/integration/`. The full overview per OWASP risk is in
-[docs/DREIGINGSMODEL.md](docs/DREIGINGSMODEL.md) (Dutch); the design choices, the standards and the
-relation to the EUDI wallet and the Dutch NL GOV profiles are in [docs/ONTWERP.md](docs/ONTWERP.md)
-(Dutch).
+[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md); the design choices, the standards and the relation to
+the EUDI wallet and the Dutch NL GOV profiles are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Choices and deviations
 
@@ -286,7 +285,8 @@ relation to the EUDI wallet and the Dutch NL GOV profiles are in [docs/ONTWERP.m
 - The trust list is a local file. In production it is a governed trust registry.
 - The address check before the connection and the connection itself are two DNS lookups; DNS
   rebinding is outside this demo.
-- Agents mandating other agents are outside this demo; the credential has no delegation chain.
+- Agents delegating to other agents are outside this demo; the credential in this repository carries
+  no delegation chain.
 
 ## Repository
 
@@ -298,8 +298,8 @@ relation to the EUDI wallet and the Dutch NL GOV profiles are in [docs/ONTWERP.m
 | `src/delegation_proof/holder/` | The agent: key pair, credential, presentation per call, MCP connection, planner, LangGraph |
 | `src/delegation_proof/verifier/` | Income register: MCP tools behind a gateway, trust list, JWKS and status cache, nonces, audit |
 | `src/delegation_proof/demo.py` | Orchestration of the six scenarios and the evidence table |
-| `tests/` | 302 unit tests, 14 integration tests against the real chain |
-| `docs/` | Design and threat model (Dutch) |
+| `tests/` | 303 unit tests, 14 integration tests against the real chain |
+| `docs/` | Design and threat model, in English and Dutch |
 
 Quality: `ruff`, `ty`, `pytest`, the Compose chain and gitleaks in CI. Versions are pinned
 exactly: `uv.lock`, images by digest, GitHub Actions by commit.

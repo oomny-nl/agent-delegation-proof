@@ -474,7 +474,7 @@ def test_malformed_kb_jwt_is_one_regular_denial(
 def test_kb_jwt_with_other_alg_becomes_denied(
     credential: Credential, issuer: KeyPair, agent: KeyPair, alg: str
 ) -> None:
-    """Ook de key binding JWT accepteert alleen ES256 (DREIGINGSMODEL: `alg: none`)."""
+    """Ook de key binding JWT accepteert alleen ES256 (THREAT_MODEL: `alg: none`)."""
     pres = present(credential, choose(credential), agent, AUD, "n-1")
     jwt, *disclosures, kb = pres.split("~")
     head = b64url(json.dumps({"alg": alg, "typ": "kb+jwt"}).encode())
