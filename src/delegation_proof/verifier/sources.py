@@ -1,6 +1,6 @@
 """Publieke bronnen van een uitgever, veilig opgehaald en gecachet: metadata, JWKS, statuslijst.
 
-Ophalen (ONTWERP §7): dezelfde oorsprong als `iss`, `https` tenzij `ALLOW_HTTP=1`, adrescontrole
+Ophalen (DESIGN §7): dezelfde oorsprong als `iss`, `https` tenzij `ALLOW_HTTP=1`, adrescontrole
 vóór de verbinding, geen redirects, hoogstens 64 KiB (na eventuele decompressie) en 5 seconden
 voor naamresolutie en download samen.
 
@@ -11,7 +11,7 @@ strenger dan §5.1. `Date` telt niet mee: dat zou de klok van de uitgever met di
 vergelijken; RFC 9111 staat toe alleen `Age` te gebruiken, en een HTTP-cache die een opgeslagen
 antwoord levert, moet `Age` sturen (§4).
 
-Statuscache (ONTWERP §7), per combinatie van uitgever en lijst-URI: bruikbaar zolang
+Statuscache (DESIGN §7), per combinatie van uitgever en lijst-URI: bruikbaar zolang
 `opgehaald + ttl > nu` én `nu < exp`, met `opgehaald` het begin van de download min de
 ouderdom. Een geldig token dat bij aankomst al ouder is dan `ttl` (of met een ongeldige `Age`)
 wordt bewaard maar telt als netwerkfout, nooit als vers; zo ook een verlopen antwoord dat een
@@ -113,7 +113,7 @@ def _address_allowed(host: str, http_to: bool, trusted_hosts: frozenset[str]) ->
 
 @dataclass
 class Fetcher:
-    """Haalt URL's op binnen de grenzen van ONTWERP §7."""
+    """Haalt URL's op binnen de grenzen van DESIGN §7."""
 
     http_to: bool
     trusted_hosts: frozenset[str]
@@ -355,7 +355,7 @@ class StatusResult:
 
 
 class StatusSource:
-    """Statuslijsten per uitgever en URI, met de cacheregels uit ONTWERP §7."""
+    """Statuslijsten per uitgever en URI, met de cacheregels uit DESIGN §7."""
 
     def __init__(self, fetcher: Fetcher, key_source: KeySource) -> None:
         self.fetcher = fetcher

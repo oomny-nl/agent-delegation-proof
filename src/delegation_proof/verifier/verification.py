@@ -1,4 +1,4 @@
-"""De acht verificatiestappen van ONTWERP §7, in volgorde; de eerste weigering telt.
+"""De acht verificatiestappen van DESIGN §7, in volgorde; de eerste weigering telt.
 
 Na de cryptografische controle toetst de verifier het mandaatprofiel: `jti` is een niet-lege
 string, `iat` en `nbf` zijn gehele getallen, `acties` en `dossiers` zijn lijsten van strings en

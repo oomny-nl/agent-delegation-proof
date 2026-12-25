@@ -1,7 +1,7 @@
 """Landelijk Inkomensregister (fictief) als MCP-server achter de Mandaatpoort.
 
 - `/mcp`: MCP-tools `request_income` en `submit_correction`; elke `tools/call` draagt een
-  presentatie (ONTWERP §6 en §7).
+  presentatie (DESIGN §6 en §7).
 - `POST /nonces`: nonce voor de key-binding-JWT.
 - `GET /health`: gezondheidscontrole.
 """

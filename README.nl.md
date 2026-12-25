@@ -24,7 +24,7 @@ register de agent, in de demo uiterlijk vijf seconden later.
 
 **Wat het oplevert.** Een agent die over organisatiegrenzen heen handelt, zonder account bij elke
 partij en zonder navraag per aanroep. Het formaat is dat van de
-[EUDI-wallet](docs/ONTWERP.md#eudi-wallet-en-het-nl-profiel) (SD-JWT VC met Token Status List),
+[EUDI-wallet](docs/DESIGN.nl.md#eudi-wallet-en-het-nl-profiel) (SD-JWT VC met Token Status List),
 hier gebruikt voor een organisatiemandaat aan een agent, zonder claim van conformiteit.
 
 [Volledige terminalopname](docs/beeld/demo.gif)
@@ -65,7 +65,7 @@ de verifier, niet in de prompt. In de demo leest de agent een dossier met een in
 
 Gebruik `make demo LANGUAGE=nl` voor de Nederlandse samenvatting. Met
 `make demo LANGUAGE=nl SHOW_TRACE=1` zie je ook de technische uitvoer.
-De oudere terminalopname en ontwerpdocumenten gebruiken de oorspronkelijke benamingen.
+De oudere terminalopname gebruikt de oorspronkelijke benamingen.
 
 **Een bestaande demo bijwerken?** Het Python-pakket heet nu `delegation_proof`.
 De uitgever gebruikt `/delegation_requests` en `/delegations`. Bied het bewijs aan met het schema `Delegation`.
@@ -248,8 +248,8 @@ Elke bewering hierboven heeft een test die faalt als de maatregel wegvalt. Een s
 | MCP-protocolfout of toolfout bij het register | agent meldt een fout, geen weigering | eigen soort | `test_tool_node_distinguishes_denial_protocol_error_and_tool_error` (u) |
 
 (u) `tests/unit/`, (i) `tests/integration/`. Het volledige overzicht per OWASP-risico staat in
-[docs/DREIGINGSMODEL.md](docs/DREIGINGSMODEL.md); de keuzes, de standaarden en de verhouding tot
-de EUDI-wallet en de NL GOV-profielen in [docs/ONTWERP.md](docs/ONTWERP.md).
+[docs/THREAT_MODEL.nl.md](docs/THREAT_MODEL.nl.md); de keuzes, de standaarden en de verhouding tot
+de EUDI-wallet en de NL GOV-profielen in [docs/DESIGN.nl.md](docs/DESIGN.nl.md).
 
 ## Keuzes en afwijkingen
 
@@ -287,8 +287,8 @@ de EUDI-wallet en de NL GOV-profielen in [docs/ONTWERP.md](docs/ONTWERP.md).
 - De vertrouwenslijst is een lokaal bestand. In productie is dat een beheerd vertrouwensregister.
 - De adrescontrole vóór de verbinding en de verbinding zelf zijn twee DNS-opzoekingen; DNS
   rebinding valt buiten deze demo.
-- Agents die andere agents mandateren vallen buiten deze demo; de credential heeft geen
-  delegatieketen.
+- Agents die andere agents mandateren vallen buiten deze demo; de credential in deze repo draagt
+  geen delegatieketen.
 
 ## Repo
 
@@ -301,7 +301,7 @@ de EUDI-wallet en de NL GOV-profielen in [docs/ONTWERP.md](docs/ONTWERP.md).
 | `src/delegation_proof/verifier/` | Inkomensregister: MCP-tools achter een poort, vertrouwenslijst, JWKS- en statuscache, nonces, audit |
 | `src/delegation_proof/demo.py` | Regie van de zes scenario's en de bewijstabel |
 | `tests/` | 302 unittests, 14 integratietests tegen de echte keten |
-| `docs/` | Ontwerp en dreigingsmodel |
+| `docs/` | Ontwerp en dreigingsmodel, in het Nederlands en Engels |
 
 Kwaliteit: `ruff`, `ty`, `pytest`, de compose-keten en gitleaks in CI. Versies zijn exact gepind:
 `uv.lock`, images op digest, GitHub Actions op commit.

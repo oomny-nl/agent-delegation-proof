@@ -2,7 +2,7 @@
 
 De agent vraagt een mandaat aan bij de uitgever, haalt het na toestemming op met een bewijs van
 sleutelbezit, en maakt per toolaanroep een presentatie met alleen de claims die de verifier voor
-die tool nodig heeft (ONTWERP §6).
+die tool nodig heeft (DESIGN §6).
 """
 
 from __future__ import annotations

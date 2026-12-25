@@ -173,7 +173,7 @@ def _request_and_consent(issuer: Service, client: TestClient, agent: Wallet) -> 
 def test_wallet_denies_one_forged_credential(
     issuer: Service, issuer_client: TestClient, mismatch: str
 ) -> None:
-    """De houder vertrouwt een ontvangen credential pas na eigen controle (ONTWERP §6)."""
+    """De houder vertrouwt een ontvangen credential pas na eigen controle (DESIGN §6)."""
     agent = Wallet(KeyPair.new("a"), ISS, http=issuer_client)  # type: ignore[arg-type]
     request_id = _request_and_consent(issuer, issuer_client, agent)
     real = agent.fetch_op(request_id)
