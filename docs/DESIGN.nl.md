@@ -105,7 +105,7 @@ testvectoren uit de drafts (de disclosure
 `WyJfMjZiYzRMVC1hYzZxMktJNmNCVzVlcyIsICJmYW1pbHlfbmFtZSIsICJNw7ZiaXVzIl0` met digest
 `X9yH0Ajrdm1Oij4tWso9UzzKJvPoDxwmuEcO3XAdRC0`, en de statuslijst `eNrbuRgAAhcBXQ` met de zestien
 bits uit §4.1 van de statuslijst-draft). Overige keuzes: FastAPI voor de uitgever; de verifier is
-een MCP-server (Python MCP SDK 2.3.0) met Starlette-routes achter een ASGI-poort; LangGraph voor de
+een MCP-server (Python MCP SDK 2.4.1) met Starlette-routes achter een ASGI-poort; LangGraph voor de
 agent, zoals in `agent-delegation`.
 
 ### EUDI-wallet en het NL-profiel
