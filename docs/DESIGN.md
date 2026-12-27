@@ -104,7 +104,7 @@ below) and every refusal rule has a negative test. The unit tests contain the te
 drafts (the disclosure `WyJfMjZiYzRMVC1hYzZxMktJNmNCVzVlcyIsICJmYW1pbHlfbmFtZSIsICJNw7ZiaXVzIl0`
 with digest `X9yH0Ajrdm1Oij4tWso9UzzKJvPoDxwmuEcO3XAdRC0`, and the status list `eNrbuRgAAhcBXQ` with
 the sixteen bits from §4.1 of the status list draft). Other choices: FastAPI for the issuer; the
-verifier is an MCP server (Python MCP SDK 2.3.0) with Starlette routes behind an ASGI gateway;
+verifier is an MCP server (Python MCP SDK 2.4.1) with Starlette routes behind an ASGI gateway;
 LangGraph for the agent, as in `agent-delegation`.
 
 ### EUDI wallet and the Dutch profile
